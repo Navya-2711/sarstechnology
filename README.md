@@ -1,5 +1,5 @@
 # sars technologies
-**Live app**: https://sars-technologies.lovable.app
+
 
 
 cd <repository-name>
