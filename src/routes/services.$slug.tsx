@@ -1,5 +1,5 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { ArrowUpRight, Check, MessageCircle } from "lucide-react";
+import { ArrowUpRight, Check, MessageCircle, ChevronLeft, ChevronRight, Share2 } from "lucide-react";
 import { Nav } from "@/components/site/Nav";
 import { Footer } from "@/components/site/Footer";
 import { WhatsAppButton } from "@/components/site/Contact";
@@ -11,6 +11,8 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { getService, services } from "@/data/services";
+import { useState } from "react";
+import { Youtube, Instagram, Linkedin, Facebook } from "lucide-react";
 
 export const Route = createFileRoute("/services/$slug")({
   loader: ({ params }) => {
@@ -44,6 +46,19 @@ function ServiceDetail() {
   const { slug } = Route.useParams();
   const service = getService(slug)!;
   const others = services.filter((s) => s.slug !== slug);
+  const [currentCard, setCurrentCard] = useState(0);
+  const [platformCard, setPlatformCard] = useState(0);
+  const [offeringCard, setOfferingCard] = useState(0);
+
+  const getPlatformIcon = (iconName: string) => {
+    switch (iconName) {
+      case "Youtube": return Youtube;
+      case "Instagram": return Instagram;
+      case "Linkedin": return Linkedin;
+      case "Facebook": return Facebook;
+      default: return Share2;
+    }
+  };
 
   return (
     <div className="min-h-dvh overflow-x-hidden">
@@ -128,18 +143,248 @@ function ServiceDetail() {
               title="What is included in"
               accent="every engagement."
             />
-            <ul className="mt-12 grid gap-5 sm:grid-cols-2">
-              {service.features.map((f, i) => (
-                <Reveal as="li" key={f.title} delay={i * 80}>
-                  <div className="lift h-full rounded-2xl hairline bg-surface/60 p-7">
-                    <h3 className="text-lg font-bold">{f.title}</h3>
-                    <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{f.body}</p>
+            
+            {/* Carousel for Google Ads campaign types */}
+            {slug === "google-ads-ppc" && (
+              <Reveal delay={100} className="mt-12">
+                <div className="relative">
+                  <div className="overflow-hidden rounded-2xl hairline bg-surface/60">
+                    <div 
+                      className="flex transition-transform duration-500 ease-in-out"
+                      style={{ transform: `translateX(-${currentCard * 100}%)` }}
+                    >
+                      {service.features.map((f, i) => (
+                        <div key={f.title} className="min-w-full p-8 md:p-12">
+                          <div className="mx-auto max-w-3xl">
+                            <span className="inline-flex items-center gap-2 rounded-full bg-crimson/15 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-crimson">
+                              Campaign Type {i + 1}
+                            </span>
+                            <h3 className="mt-6 font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
+                              {f.title}
+                            </h3>
+                            <p className="mt-6 text-base leading-relaxed text-muted-foreground sm:text-lg">
+                              {f.body}
+                            </p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                  
+                  {/* Navigation buttons */}
+                  <div className="mt-6 flex items-center justify-center gap-4">
+                    <button
+                      onClick={() => setCurrentCard((prev) => (prev === 0 ? service.features.length - 1 : prev - 1))}
+                      className="inline-flex items-center justify-center rounded-full hairline bg-surface/60 p-3 transition-all duration-300 hover:border-crimson/50 hover:bg-crimson hover:text-primary-foreground"
+                      aria-label="Previous campaign type"
+                    >
+                      <ChevronLeft className="size-5" />
+                    </button>
+                    <div className="flex gap-2">
+                      {service.features.map((_, i) => (
+                        <button
+                          key={i}
+                          onClick={() => setCurrentCard(i)}
+                          className={`h-2 w-2 rounded-full transition-all duration-300 ${
+                            i === currentCard ? "w-8 bg-crimson" : "bg-muted-foreground/30"
+                          }`}
+                          aria-label={`Go to campaign type ${i + 1}`}
+                        />
+                      ))}
+                    </div>
+                    <button
+                      onClick={() => setCurrentCard((prev) => (prev === service.features.length - 1 ? 0 : prev + 1))}
+                      className="inline-flex items-center justify-center rounded-full hairline bg-surface/60 p-3 transition-all duration-300 hover:border-crimson/50 hover:bg-crimson hover:text-primary-foreground"
+                      aria-label="Next campaign type"
+                    >
+                      <ChevronRight className="size-5" />
+                    </button>
+                  </div>
+                </div>
+              </Reveal>
+            )}
+
+            {/* Regular grid for other services */}
+            {slug !== "google-ads-ppc" && (
+              <ul className="mt-12 grid gap-5 sm:grid-cols-2">
+                {service.features.map((f, i) => (
+                  <Reveal as="li" key={f.title} delay={i * 80}>
+                    <div className="lift h-full rounded-2xl hairline bg-surface/60 p-7">
+                      <h3 className="text-lg font-bold">{f.title}</h3>
+                      <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{f.body}</p>
+                    </div>
+                  </Reveal>
+                ))}
+              </ul>
+            )}
+            
+            {/* Feature images in the middle */}
+            <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {service.gallery.slice(0, 3).map((src, i) => (
+                <Reveal key={`feature-img-${i}`} delay={i * 70} className="group">
+                  <div className="overflow-hidden rounded-2xl hairline">
+                    <img
+                      src={src}
+                      alt={`${service.title} feature visual ${i + 1}`}
+                      loading="lazy"
+                      width={1024}
+                      height={700}
+                      className="aspect-4/3 w-full object-cover transition-transform duration-700 group-hover:scale-110"
+                    />
                   </div>
                 </Reveal>
               ))}
-            </ul>
+            </div>
           </div>
         </section>
+
+        {/* Platform Ads Carousel for SMM */}
+        {service.platformAds && service.platformAds.length > 0 && (
+          <section className="py-20 sm:py-28 bg-linear-to-br from-surface/30 to-background">
+            <div className="mx-auto max-w-7xl px-5 sm:px-8">
+              <SectionHeading
+                eyebrow="Platform Ads"
+                title="Advertising Across"
+                accent="Major Social Platforms."
+              />
+              <Reveal delay={100} className="mt-12">
+                <div className="relative">
+                  <div className="overflow-hidden rounded-2xl hairline bg-surface/60">
+                    <div 
+                      className="flex transition-transform duration-500 ease-in-out"
+                      style={{ transform: `translateX(-${platformCard * 100}%)` }}
+                    >
+                      {service.platformAds.map((platform, i) => {
+                        const PlatformIcon = getPlatformIcon(platform.icon);
+                        return (
+                          <div key={platform.name} className="min-w-full p-8 md:p-12">
+                            <div className="mx-auto max-w-3xl text-center">
+                              <div className="mx-auto grid size-20 place-items-center rounded-2xl bg-linear-to-br from-crimson to-crimson-glow text-primary-foreground">
+                                <PlatformIcon className="size-10" />
+                              </div>
+                              <h3 className="mt-8 font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
+                                {platform.name}
+                              </h3>
+                              <p className="mt-6 text-base leading-relaxed text-muted-foreground sm:text-lg">
+                                {platform.description}
+                              </p>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                  
+                  {/* Navigation buttons */}
+                  <div className="mt-8 flex items-center justify-center gap-4">
+                    <button
+                      onClick={() => setPlatformCard((prev) => (prev === 0 ? service.platformAds!.length - 1 : prev - 1))}
+                      className="inline-flex items-center justify-center rounded-full hairline bg-surface/60 p-3 transition-all duration-300 hover:border-crimson/50 hover:bg-crimson hover:text-primary-foreground"
+                      aria-label="Previous platform"
+                    >
+                      <ChevronLeft className="size-5" />
+                    </button>
+                    <div className="flex gap-2">
+                      {service.platformAds.map((_, i) => (
+                        <button
+                          key={i}
+                          onClick={() => setPlatformCard(i)}
+                          className={`h-2 w-2 rounded-full transition-all duration-300 ${
+                            i === platformCard ? "w-8 bg-crimson" : "bg-muted-foreground/30"
+                          }`}
+                          aria-label={`Go to platform ${i + 1}`}
+                        />
+                      ))}
+                    </div>
+                    <button
+                      onClick={() => setPlatformCard((prev) => (prev === service.platformAds!.length - 1 ? 0 : prev + 1))}
+                      className="inline-flex items-center justify-center rounded-full hairline bg-surface/60 p-3 transition-all duration-300 hover:border-crimson/50 hover:bg-crimson hover:text-primary-foreground"
+                      aria-label="Next platform"
+                    >
+                      <ChevronRight className="size-5" />
+                    </button>
+                  </div>
+                </div>
+              </Reveal>
+            </div>
+          </section>
+        )}
+
+        {/* Service Offerings Carousel for Web Development */}
+        {service.serviceOfferings && service.serviceOfferings.length > 0 && (
+          <section className="py-20 sm:py-28 bg-linear-to-br from-surface/30 to-background">
+            <div className="mx-auto max-w-7xl px-5 sm:px-8">
+              <SectionHeading
+                eyebrow="What Do We Offer"
+                title="Comprehensive"
+                accent="Development Solutions."
+              />
+              <Reveal delay={100} className="mt-12">
+                <div className="relative">
+                  <div className="overflow-hidden rounded-2xl hairline bg-surface/60">
+                    <div 
+                      className="flex transition-transform duration-500 ease-in-out"
+                      style={{ transform: `translateX(-${offeringCard * 100}%)` }}
+                    >
+                      {service.serviceOfferings.map((offering, i) => (
+                        <div key={offering.name} className="min-w-full">
+                          <div className="relative h-64 sm:h-80">
+                            <img
+                              src={offering.image}
+                              alt={`${offering.name} by SARS Technologies`}
+                              className="h-full w-full object-cover"
+                            />
+                            <div className="absolute inset-0 bg-gradient-to-t from-background/90 to-background/30" />
+                          </div>
+                          <div className="p-8 md:p-12">
+                            <div className="mx-auto max-w-3xl text-center">
+                              <h3 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
+                                {offering.name}
+                              </h3>
+                              <p className="mt-6 text-base leading-relaxed text-muted-foreground sm:text-lg">
+                                {offering.description}
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                  
+                  {/* Navigation buttons */}
+                  <div className="mt-8 flex items-center justify-center gap-4">
+                    <button
+                      onClick={() => setOfferingCard((prev) => (prev === 0 ? service.serviceOfferings!.length - 1 : prev - 1))}
+                      className="inline-flex items-center justify-center rounded-full hairline bg-surface/60 p-3 transition-all duration-300 hover:border-crimson/50 hover:bg-crimson hover:text-primary-foreground"
+                      aria-label="Previous offering"
+                    >
+                      <ChevronLeft className="size-5" />
+                    </button>
+                    <div className="flex gap-2">
+                      {service.serviceOfferings.map((_, i) => (
+                        <button
+                          key={i}
+                          onClick={() => setOfferingCard(i)}
+                          className={`h-2 w-2 rounded-full transition-all duration-300 ${
+                            i === offeringCard ? "w-8 bg-crimson" : "bg-muted-foreground/30"
+                          }`}
+                          aria-label={`Go to offering ${i + 1}`}
+                        />
+                      ))}
+                    </div>
+                    <button
+                      onClick={() => setOfferingCard((prev) => (prev === service.serviceOfferings!.length - 1 ? 0 : prev + 1))}
+                      className="inline-flex items-center justify-center rounded-full hairline bg-surface/60 p-3 transition-all duration-300 hover:border-crimson/50 hover:bg-crimson hover:text-primary-foreground"
+                      aria-label="Next offering"
+                    >
+                      <ChevronRight className="size-5" />
+                    </button>
+                  </div>
+                </div>
+              </Reveal>
+            </div>
+          </section>
+        )}
 
         {/* Process */}
         <section className="py-20 sm:py-28">
@@ -162,6 +407,32 @@ function ServiceDetail() {
             </ol>
           </div>
         </section>
+
+        {/* Why Choose Us */}
+        {service.whyChooseUs && service.whyChooseUs.length > 0 && (
+          <section className="py-20 sm:py-28 bg-linear-to-br from-surface/30 to-background">
+            <div className="mx-auto max-w-7xl px-5 sm:px-8">
+              <SectionHeading
+                eyebrow="Why Choose Us"
+                title="SARS Technologies: Your Trusted"
+                accent="Google Shopping Ads Management Agency in Hyderabad!"
+              />
+              <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                {service.whyChooseUs.map((item, i) => (
+                  <Reveal as="div" key={item.title} delay={i * 80}>
+                    <div className="lift h-full rounded-2xl hairline bg-surface/60 p-6 transition-all duration-300 hover:border-crimson/50 hover:bg-surface/80">
+                      <div className="grid size-12 place-items-center rounded-xl bg-crimson/15 text-crimson">
+                        <Check className="size-6" aria-hidden="true" />
+                      </div>
+                      <h3 className="mt-5 text-lg font-bold">{item.title}</h3>
+                      <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{item.body}</p>
+                    </div>
+                  </Reveal>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
 
         {/* Industries */}
         <section className="pb-20 sm:pb-28">

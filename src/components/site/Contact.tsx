@@ -13,10 +13,10 @@ const schema = z.object({
 });
 
 const details = [
-  { icon: Mail, label: "Email", value: "hello@sarstechnologies.com", href: "mailto:hello@sarstechnologies.com" },
-  { icon: Phone, label: "Phone", value: "+1 (415) 555-0182", href: "tel:+14155550182" },
-  { icon: MapPin, label: "Studio", value: "18 Harcourt Street, London W1H 4HG", href: null },
-  { icon: Clock, label: "Hours", value: "Mon–Fri, 09:00–18:00 (GMT)", href: null },
+  { icon: Mail, label: "Email", value: "sarstechnologies561@gmail.com", href: "mailto:sarstechnologies561@gmail.com" },
+  { icon: Phone, label: "Phone", value: "+918977997854", href: "tel:+918977997854" },
+  { icon: MapPin, label: "Location", value: "Hyderabad, Telangana", href: null },
+  { icon: Clock, label: "Hours", value: "24 Hours", href: null },
 ];
 
 export function Contact() {
@@ -141,7 +141,7 @@ export function Contact() {
             <div className="overflow-hidden rounded-2xl hairline">
               <iframe
                 title="SARS Technologies studio location on Google Maps"
-                src="https://www.google.com/maps?q=18+Harcourt+Street+London&output=embed"
+                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3806.538831100301!2d78.3788131!3d17.4339057!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bcb93bd18410b0f%3A0x8d7e3fea891858ce!2sT-Hub!5e0!3m2!1sen!2sin!4v1785425003918!5m2!1sen!2sin"
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
                 className="h-64 w-full grayscale-[0.5] contrast-125"
