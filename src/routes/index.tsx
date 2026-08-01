@@ -86,7 +86,9 @@ function Index() {
         <Process />
         <Portfolio />
         <Testimonials />
-        <Countries />
+        <div id="countries">
+          <Countries />
+        </div>
         <Faq />
         <Contact />
       </main>

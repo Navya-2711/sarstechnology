@@ -11,6 +11,7 @@ const links = [
   { href: "#why-us", label: "Why Us" },
   { href: "#process", label: "Process" },
   { href: "#work", label: "Work" },
+  { href: "#countries", label: "Countries" },
   { href: "#faq", label: "FAQ" },
 ];
 
